@@ -49,6 +49,25 @@ npm run dev
 
 The site runs at `http://localhost:5173`. To point the app at another API host, set `VITE_API_URL` to the API base path (for example, `https://api.example.com/api`).
 
+## Deploy to Vercel
+
+Deploy the frontend and API as two Vercel projects connected to this same GitHub repository. This lets Vercel use its Vite and FastAPI runtimes independently.
+
+### 1. Deploy the API
+
+1. In Vercel, choose **Add New** > **Project** and import this repository.
+2. Set **Root Directory** to `backend` and leave the detected FastAPI framework settings as-is.
+3. Deploy. The API endpoint will be `https://<api-project>.vercel.app/api/trade-data`; `/health` is also available for a quick check.
+
+### 2. Deploy the frontend
+
+1. Import the same repository again as a new Vercel project.
+2. Set **Root Directory** to `frontend`. Vercel should detect Vite, use `npm run build`, and use `dist` as the output directory.
+3. In **Environment Variables**, add `VITE_API_URL` with the API base URL, including `/api` (for example, `https://<api-project>.vercel.app/api`). Add it for Production, Preview, and Development as needed.
+4. Deploy or redeploy after setting the variable. The frontend's `/trade/<category-id>` routes are handled by `frontend/vercel.json`.
+
+The API allows Vercel `*.vercel.app` origins and local Vite origins. If you use a custom frontend domain, set `CORS_ALLOWED_ORIGINS` on the API project to that exact origin (for example, `https://www.example.com`, with no trailing slash). For multiple custom domains, provide a comma-separated list.
+
 ## Deploy to Render
 
 The repository includes a Render Blueprint (`render.yaml`) that builds the Vite frontend and packages it with the FastAPI backend in one Docker web service. FastAPI serves both the API under `/api` and the built frontend, including client-side routes such as `/trade/<category-id>`.
